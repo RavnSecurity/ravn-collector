@@ -1,0 +1,58 @@
+# Your Ravn collector.
+#
+# Run it from the Actions tab (Run workflow). It calls Ravn's published collector
+# as a REUSABLE WORKFLOW, which is what makes the result verifiable: GitHub bakes
+# `job_workflow_ref` — the collector file at the exact SHA below — into the
+# Sigstore signing certificate, and Ravn checks that SHA against its published
+# approved list. A composite action would not appear in the OIDC claims at all,
+# so the provenance could not say which collector actually ran.
+#
+# ❗The `@<sha>` below is load-bearing, not hygiene. A tag would resolve to
+# whatever it points at on the day you run, and the attested SHA would silently
+# become one Ravn has never approved — surfacing only as a rejected bundle, long
+# after the run went green.
+name: Generate Ravn Attestation
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  attest:
+    # 356d550 — approved in ravn-actions/approved-workflow-shas.txt on 2026-08-25.
+    #
+    # ❗An out-of-date pin does not fail loudly. A collector that predates a
+    # provider WARNS ABOUT AND SKIPS a config asking for it, rather than refusing
+    # — deliberate forward-compatibility, so Ravn can ship a new provider before
+    # every reporter's pin understands it. The cost is that an old pin looks like
+    # a working run that quietly collected half of what you asked for.
+    uses: RavnSecurity/ravn-actions/.github/workflows/collect-profile.yml@356d5504acf8457af81964318a1a289b1288d8f3
+    secrets:
+      # Optional but recommended. A fine-grained, READ-ONLY PAT lets the collector
+      # see your full activity picture; without it the run falls back to
+      # GITHUB_TOKEN, which sees only this repo. Ravn never receives the token —
+      # it stays in your runner, and only aggregates leave it.
+      # Create one at https://github.com/settings/personal-access-tokens/new
+      RAVN_READONLY_TOKEN: ${{ secrets.RAVN_READONLY_TOKEN }}
+
+      # Optional, and BOTH or neither — HackerOne's API is HTTP Basic, so a token
+      # alone cannot authenticate.
+      #
+      # ❗H1_API_IDENTIFIER is your HackerOne USERNAME — the handle you log in
+      # with. The variable name says "identifier" and that is misleading: on
+      # HackerOne's CUSTOMER/program API this field is the API token's name, but
+      # this collector calls the HACKER API (`api.hackerone.com/v1/hackers/me/…`),
+      # which authenticates as `username:token`. The name is kept because changing
+      # it would invalidate every approved collector version.
+      #
+      # Issue or re-issue the token at
+      # https://hackerone.com/settings/api_token/edit
+      #
+      # These are only used if the collection you registered in the Ravn portal
+      # asks for the HackerOne collector. A secret sitting here is not consent —
+      # you tick that when you register the job.
+      H1_API_IDENTIFIER: ${{ secrets.H1_API_IDENTIFIER }}
+      H1_API_TOKEN: ${{ secrets.H1_API_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write # the OIDC token Sigstore signs against
+      attestations: write # write the attestation to GitHub's API
