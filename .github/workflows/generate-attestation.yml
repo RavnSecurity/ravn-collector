@@ -18,14 +18,16 @@ on:
 
 jobs:
   attest:
-    # 356d550 — approved in ravn-actions/approved-workflow-shas.txt on 2026-08-25.
+    # 10e4204 — approved in ravn-actions/approved-workflow-shas.txt on 2026-12-17.
+    # Public repos and languages no longer read as 0 when the token can't list
+    # /user/repos (ravn-actions#32).
     #
     # ❗An out-of-date pin does not fail loudly. A collector that predates a
     # provider WARNS ABOUT AND SKIPS a config asking for it, rather than refusing
     # — deliberate forward-compatibility, so Ravn can ship a new provider before
     # every reporter's pin understands it. The cost is that an old pin looks like
     # a working run that quietly collected half of what you asked for.
-    uses: RavnSecurity/ravn-actions/.github/workflows/collect-profile.yml@356d5504acf8457af81964318a1a289b1288d8f3
+    uses: RavnSecurity/ravn-actions/.github/workflows/collect-profile.yml@10e4204458615e878d4b3beb27d9b1328792582c
     secrets:
       # Optional but recommended. A fine-grained, READ-ONLY PAT lets the collector
       # see your full activity picture; without it the run falls back to
