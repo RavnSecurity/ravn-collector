@@ -18,17 +18,17 @@ on:
 
 jobs:
   attest:
-    # 4003a59 — approved in ravn-actions/approved-workflow-shas.txt on 2026-12-29.
-    # RAVN_READONLY_TOKEN is now required: the account that owns it is the
-    # account your attestation is about. The actions the collector calls are
-    # pinned by SHA too.
+    # 5d258a1 — approved in ravn-actions/approved-workflow-shas.txt on 2026-12-29.
+    # RAVN_READONLY_TOKEN must be a personal access token: the account that owns
+    # it is the account your attestation is about. A lookup that fails is left
+    # out and named in the run log and summary, never recorded as zero.
     #
     # ❗An out-of-date pin does not fail loudly. A collector that predates a
     # provider WARNS ABOUT AND SKIPS a config asking for it, rather than refusing
     # — deliberate forward-compatibility, so Ravn can ship a new provider before
     # every reporter's pin understands it. The cost is that an old pin looks like
     # a working run that quietly collected half of what you asked for.
-    uses: RavnSecurity/ravn-actions/.github/workflows/collect-profile.yml@4003a59e31c60d50b4a46e85cfac0dec40b06a97
+    uses: RavnSecurity/ravn-actions/.github/workflows/collect-profile.yml@5d258a184f1946e8145bd64f4e4ae091a18d6bbc
     secrets:
       # Required. A fine-grained, READ-ONLY PAT. The account that owns it is the
       # account your attestation is about, so without it the run stops before
